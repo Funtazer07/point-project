@@ -34,10 +34,10 @@ npm run dev
 
 ## How I work
 
-- Every change goes through a pull request. `main` is protected and only merges with green CI.
+- Every change goes through a pull request. `master` is protected and only merges with green CI.
 - Branch names and commit messages start with the Jira key, for example `POINT-9-setup` and `POINT-9 Add CI workflow`.
 - CI runs lint, format check, tests and build on every pull request.
-- Netlify deploys `main` and makes a preview link for every pull request.
+- Netlify deploys `master` and makes a preview link for every pull request.
 
 ## Secrets
 
