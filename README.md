@@ -83,16 +83,25 @@ After the search form, the results screen asks `/api/prices` for "anywhere" pric
 ticked airport, once per month (at most three months of a date range). It keeps the cheapest
 price per destination city and lists up to 15 cities.
 
-- Fairness is the difference in flight time between the two people. Trips less than 30 minutes
-  apart count as equally fair, then the lower total price wins.
+- Each person's cost is their fare plus 10 euros for every hour of travel (Assumption). A city
+  scores both costs added plus half the difference between them (Assumption), and the lowest
+  score comes first. So a city with two 20 hour trips no longer beats a short trip that costs a
+  little more, and a city that is much worse for one of you moves down. When a travel time is
+  missing, the total price decides.
 - The two people must be in the city on the same nights: for each city the app picks the
-  fairest, then cheapest, pair of trips that share at least the chosen number of nights, and the
+  lowest scoring pair of trips that share at least the chosen number of nights, and the
   card says how many nights you are together. A city where no pair overlaps stays in the list,
   below the cities where you meet, and says the trips do not overlap.
 - A city with a price for only one person stays in the list, below the cities with two prices,
   and says "no recent price" for the other person.
 - Each price shows its age ("checked 3 days ago") and the airports. The page says that prices
   are not live and that the booking site shows the real price.
+- "See the trips and booking links" opens one city. Each person gets the outbound and the
+  return flight (day, time, airports, transfers) and a link to Aviasales that opens in a new
+  tab. The link is the one the price API returned. Only a secure `aviasales.com` address is
+  shown as a link. Back to the cities keeps the list, without new requests.
+- Assumption: the return flight leaves from the airport where the outbound lands, and the time
+  shown is the clock time at the airport the flight leaves from.
 - Travel time is the `duration` Travelpayouts returns: both directions together, with waits at
   transfers, from airport to airport. It is not door to door.
 - Assumption: a round trip one night longer or shorter than the chosen length still counts,

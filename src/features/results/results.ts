@@ -7,8 +7,12 @@ export const MAX_CITIES = 15
 // Assumption: cached round trips are rare, so a stay one night longer or shorter still counts.
 const NIGHTS_TOLERANCE = 1
 
-// Assumption: a difference of less than 30 minutes is equally fair, so the price decides.
-const GAP_STEP_MINUTES = 30
+// Assumption: an hour of travel is worth 10 euros. A person's cost is their fare plus this.
+export const EURO_PER_HOUR = 10
+
+// Assumption: the difference between the two costs counts half as much as the costs themselves.
+// At full weight the score would only measure the person who has it worst.
+const UNFAIRNESS_WEIGHT = 0.5
 
 // Assumption: the return flight uses the same two airports as the outbound flight, because
 // the price function only reports the outbound airports.
@@ -38,6 +42,8 @@ export type CityResult = {
   total: number | null
   /** Difference in travel time in minutes, or null when a time is missing. */
   gapMinutes: number | null
+  /** Both costs plus half their difference, or null when a travel time is missing. Lower is better. */
+  score: number | null
   /** Nights both people are in the city, or null when there is no pair that meets. */
   togetherNights: number | null
 }
@@ -84,6 +90,12 @@ export function sharedNights(a: FlightPrice, b: FlightPrice): number {
   return Math.max(0, end - start)
 }
 
+/** A person's cost in euros: the fare plus their travel hours at EURO_PER_HOUR. */
+export function tripCost(leg: FlightPrice): number | null {
+  if (leg.durationMinutes === null) return null
+  return leg.price + (leg.durationMinutes / 60) * EURO_PER_HOUR
+}
+
 function toResult(
   code: string,
   first: FlightPrice | null,
@@ -94,6 +106,11 @@ function toResult(
   const hasBoth = first !== null && second !== null
   const isMatch = hasBoth && togetherNights !== null
   const hasTimes = isMatch && first.durationMinutes !== null && second.durationMinutes !== null
+  const costs = isMatch ? [tripCost(first), tripCost(second)] : []
+  const score =
+    costs[0] != null && costs[1] != null
+      ? costs[0] + costs[1] + UNFAIRNESS_WEIGHT * Math.abs(costs[0] - costs[1])
+      : null
   return {
     code,
     name: city?.name ?? code,
@@ -102,6 +119,7 @@ function toResult(
     second,
     total: isMatch ? first.price + second.price : null,
     gapMinutes: hasTimes ? Math.abs(first.durationMinutes! - second.durationMinutes!) : null,
+    score,
     togetherNights,
   }
 }
@@ -109,7 +127,7 @@ function toResult(
 /** 0: a pair that meets, with times, 1: a pair that meets, 2: no pair that meets or one price. */
 function group(city: CityResult): number {
   if (city.total === null) return 2
-  return city.gapMinutes === null ? 1 : 0
+  return city.score === null ? 1 : 0
 }
 
 function lowestPrice(city: CityResult): number {
@@ -120,17 +138,14 @@ export function rankCities(cities: CityResult[]): CityResult[] {
   return [...cities].sort((a, b) => {
     const byGroup = group(a) - group(b)
     if (byGroup !== 0) return byGroup
-    if (group(a) === 0) {
-      const byGap =
-        Math.floor(a.gapMinutes! / GAP_STEP_MINUTES) - Math.floor(b.gapMinutes! / GAP_STEP_MINUTES)
-      if (byGap !== 0) return byGap
-    }
+    const byScore = group(a) === 0 ? a.score! - b.score! : 0
+    if (byScore !== 0) return byScore
     const byPrice = group(a) === 2 ? lowestPrice(a) - lowestPrice(b) : a.total! - b.total!
     return byPrice !== 0 ? byPrice : a.name.localeCompare(b.name)
   })
 }
 
-/** The fairest, then cheapest, pair of trips whose stays overlap for the whole trip length. */
+/** The pair of trips with the lowest score whose stays overlap for the whole trip length. */
 function bestPair(code: string, firsts: FlightPrice[], seconds: FlightPrice[], dates: Dates) {
   const matches = firsts.flatMap((first) =>
     seconds.flatMap((second) => {
@@ -158,7 +173,7 @@ export function buildResults(
   return rankCities(cities).slice(0, MAX_CITIES)
 }
 
-function transfersLabel(count: number): string {
+export function transfersLabel(count: number): string {
   if (count === 0) return 'direct'
   return count === 1 ? '1 transfer' : `${count} transfers`
 }
@@ -168,6 +183,21 @@ export function describeTransfers(price: FlightPrice): string {
   if (price.returnTransfers == null) return `${transfersLabel(price.transfers)} there`
   if (price.transfers === 0 && price.returnTransfers === 0) return 'direct both ways'
   return `${transfersLabel(price.transfers)} there, ${transfersLabel(price.returnTransfers)} back`
+}
+
+/** "19:55", the time on the clock at the airport the flight leaves from. */
+export function describeTime(timestamp: string): string {
+  return timestamp.slice(11, 16)
+}
+
+/** Only a secure Aviasales address is offered as a booking link. */
+export function isBookingLink(link: string): boolean {
+  try {
+    const url = new URL(link)
+    return url.protocol === 'https:' && /(^|\.)aviasales\.com$/.test(url.hostname)
+  } catch {
+    return false
+  }
 }
 
 /** "Fri 8 Jan" from the date part of a timestamp, without a time zone shift. */

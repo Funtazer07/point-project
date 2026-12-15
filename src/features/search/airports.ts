@@ -12,6 +12,12 @@ export function airportLabel(airport: Airport): string {
   return `${airport.name} (${airport.code})`
 }
 
+/** "Warsaw-Modlin Airport (WMI)", or the bare code when the airport is not in the list. */
+export function airportLabelByCode(code: string): string {
+  const airport = allAirports.find((item) => item.code === code)
+  return airport ? airportLabel(airport) : code
+}
+
 export function distanceKm(a: Airport, b: Airport): number {
   const radius = 6371
   const toRadians = (degrees: number) => (degrees * Math.PI) / 180

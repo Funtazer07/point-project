@@ -20,7 +20,26 @@
   margin: 0.25rem 0 0;
 }
 
+.trip-leg {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 0.125rem solid #595959;
+  border-radius: 0.25rem;
+}
+
+.trip-leg h3 {
+  margin: 0 0 0.5rem;
+}
+
 .results-legs {
   margin: 0;
   padding-left: 1.25rem;
+}
+
+.results-city button {
+  margin-top: 0.75rem;
+}
+
+.trip-back {
+  margin-top: 1rem;
 }
