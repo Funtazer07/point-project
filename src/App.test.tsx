@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
 import App from './App.tsx'
 
+const summary = 'Starting from Eindhoven and Riga. Flying from these airports:'
+
 test('the page shows the Point heading', () => {
   render(<App />)
 
@@ -16,7 +18,7 @@ test('the page asks for two home cities', () => {
   expect(screen.getByRole('combobox', { name: 'The other person’s home city' })).toBeInTheDocument()
 })
 
-test('after two cities are chosen the page shows where the trip starts', async () => {
+test('after two cities are chosen the page shows where each person flies from', async () => {
   const user = userEvent.setup()
   render(<App />)
 
@@ -25,7 +27,9 @@ test('after two cities are chosen the page shows where the trip starts', async (
   await user.type(screen.getByRole('combobox', { name: 'The other person’s home city' }), 'Riga')
   await user.click(screen.getByRole('button', { name: 'Continue' }))
 
-  expect(screen.getByText('Starting from Eindhoven (EIN) and Riga (RIX).')).toBeInTheDocument()
+  expect(screen.getByText(summary)).toBeInTheDocument()
+  expect(screen.getByText('Eindhoven: EIN')).toBeInTheDocument()
+  expect(screen.getByText('Riga: RIX')).toBeInTheDocument()
 })
 
 test('the focus follows the keyboard user after Continue and after Change cities', async () => {
@@ -36,7 +40,7 @@ test('the focus follows the keyboard user after Continue and after Change cities
   await user.tab()
   await user.type(screen.getByRole('combobox', { name: 'The other person’s home city' }), 'Riga')
   await user.keyboard('{Enter}')
-  expect(screen.getByText('Starting from Eindhoven (EIN) and Riga (RIX).')).toHaveFocus()
+  expect(screen.getByText(summary)).toHaveFocus()
 
   await user.tab()
   await user.keyboard('{Enter}')

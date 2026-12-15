@@ -51,11 +51,11 @@ test('a search gives at most 8 suggestions', () => {
 })
 
 test('a whole city name is found even in capitals', () => {
-  expect(resolveCity('EINDHOVEN', cities)).toEqual({ status: 'found', city: cities[0] })
+  expect(resolveCity('EINDHOVEN', cities)).toEqual({ status: 'found', item: cities[0] })
 })
 
 test('a name with its country picks the right city out of several', () => {
-  expect(resolveCity('Paris, United States', cities)).toEqual({ status: 'found', city: cities[3] })
+  expect(resolveCity('Paris, United States', cities)).toEqual({ status: 'found', item: cities[3] })
 })
 
 test('a name shared by two cities is ambiguous', () => {
