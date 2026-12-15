@@ -18,6 +18,8 @@ export type ComboFieldProps<T> = {
   /** What a suggestion shows, usually with the 3-letter code. */
   optionText: (item: T) => string
   onChange: (item: T | null) => void
+  /** A choice made earlier, shown when the field starts. */
+  initialItem?: T | null
   inputRef?: Ref<HTMLInputElement>
   hasFocusOnStart?: boolean
 }
@@ -25,9 +27,10 @@ export type ComboFieldProps<T> = {
 export default function ComboField<T>(props: ComboFieldProps<T>) {
   const { label, noun, isSubmitted, isRequired, isClearedOnChoice, search, resolve } = props
   const { itemKey, itemText, optionText, onChange, inputRef, hasFocusOnStart } = props
+  const { initialItem } = props
   const id = useId()
-  const [text, setText] = useState('')
-  const [chosen, setChosen] = useState<T | null>(null)
+  const [text, setText] = useState(() => (initialItem ? itemText(initialItem) : ''))
+  const [chosen, setChosen] = useState<T | null>(initialItem ?? null)
   const [isOpen, setIsOpen] = useState(false)
   const [isTouched, setIsTouched] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)

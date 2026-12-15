@@ -12,6 +12,8 @@ type HomeCityProps = {
   onChange: (person: Person | null) => void
   handle?: Ref<HomeCityHandle>
   hasFocusOnStart?: boolean
+  /** The person from the last search, so changing the search keeps their choices. */
+  initial?: Person | null
 }
 
 export default function HomeCity({
@@ -20,8 +22,9 @@ export default function HomeCity({
   onChange,
   handle,
   hasFocusOnStart,
+  initial,
 }: HomeCityProps) {
-  const [city, setCity] = useState<City | null>(null)
+  const [city, setCity] = useState<City | null>(initial?.city ?? null)
   const cityInput = useRef<HTMLInputElement>(null)
   const airportSummary = useRef<HTMLElement>(null)
 
@@ -49,6 +52,7 @@ export default function HomeCity({
         onChange={handleCity}
         inputRef={cityInput}
         hasFocusOnStart={hasFocusOnStart}
+        initialCity={initial?.city}
       />
       {city && (
         <AirportPicker
@@ -56,6 +60,7 @@ export default function HomeCity({
           city={city}
           onChange={(airports) => report(city, airports)}
           summaryRef={airportSummary}
+          initialAirports={city.code === initial?.city.code ? initial.airports : undefined}
         />
       )}
     </div>

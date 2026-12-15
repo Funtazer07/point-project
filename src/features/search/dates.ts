@@ -71,6 +71,13 @@ export function checkRange(
   return null
 }
 
+/** Turns saved dates back into form values, so the form can start where the last search ended. */
+export function toInput({ when, nights }: Dates, today: Date): DatesInput {
+  const start = initialInput(today)
+  if (when.kind === 'month') return { ...start, month: when.month, nights }
+  return { ...start, kind: 'range', from: when.from, until: when.until, nights }
+}
+
 export function toDates(input: DatesInput, today: Date): Dates | null {
   if (input.kind === 'month') {
     return { when: { kind: 'month', month: input.month }, nights: input.nights }

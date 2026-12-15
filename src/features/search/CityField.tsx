@@ -6,14 +6,16 @@ type CityFieldProps = {
   label: string
   isSubmitted: boolean
   onChange: (city: City | null) => void
+  initialCity?: City | null
   inputRef?: Ref<HTMLInputElement>
   hasFocusOnStart?: boolean
 }
 
-export default function CityField(props: CityFieldProps) {
+export default function CityField({ initialCity, ...props }: CityFieldProps) {
   return (
     <ComboField
       {...props}
+      initialItem={initialCity}
       noun="city"
       isRequired
       search={searchCities}
