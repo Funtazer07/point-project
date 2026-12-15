@@ -32,6 +32,7 @@ npm run dev
 | `npm run format`        | Format all files with Prettier                 |
 | `npm run format:check`  | Check formatting (used in CI)                  |
 | `npm run update:places` | Rebuild the city and airport lists (see below) |
+| `npm run record:demo`   | Save real prices for demo mode (see Demo mode) |
 
 ## City and airport lists
 
@@ -109,6 +110,29 @@ price per destination city and lists up to 15 cities.
 - Assumption: a round trip that starts in a month also ends in that month.
 - `npm run dev` has no `/api/prices`, so the results screen shows an error there. Run the app
   with the Netlify CLI (`npx netlify dev`) and a token in `.env` to see real prices.
+
+## Demo mode
+
+For the Expo, or when the price API has gaps or is down, open the app with `/?demo`. The results
+then come from `src/data/demo-prices.json`, real answers of the price function that were saved
+earlier. The app never calls `/api/prices` in demo mode and shows a banner: "Demo mode. These are
+saved prices from <date>, not live prices." The banner has a "Use live prices" button. When the
+live prices fail, the error also offers "Use the saved demo prices".
+
+- The saved file covers only the airports and months that were recorded. For anything else the
+  demo says it has no saved prices. The file starts with Eindhoven (EIN) for January 2027.
+- Record more with the price function running (`npx netlify dev`, token in `.env`):
+
+```bash
+npm run record:demo -- EIN,RIX 2027-01,2027-02
+```
+
+The two arguments are the airports and the months. Recorded answers are merged into the file.
+Every recorded answer is one API request, so keep the lists short.
+
+- The file is loaded only in demo mode, as a separate chunk.
+- Assumption: ages such as "checked 12 days ago" are counted from today, so they grow as the
+  saved file gets older. Record again before the Expo.
 
 ## Secrets
 

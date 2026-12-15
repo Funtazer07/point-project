@@ -1,5 +1,6 @@
 import type { Dates } from '../search/dates.ts'
 import type { Person, Trip } from '../search/search.ts'
+import { demoPrices } from './demo.ts'
 import { buildResults, type CityResult, type FlightPrice } from './results.ts'
 
 // Assumption: a date range longer than three months only searches its first three months,
@@ -26,7 +27,9 @@ export async function fetchPrices(
   origin: string,
   month: string,
   signal?: AbortSignal,
+  isDemo = false,
 ): Promise<FlightPrice[]> {
+  if (isDemo) return demoPrices(origin, month)
   // Assumption: a round trip that starts in a month also ends in that month.
   const params = new URLSearchParams({ origin, departure: month, return: month })
   const response = await fetch(`/api/prices?${params}`, { signal })
@@ -35,19 +38,23 @@ export async function fetchPrices(
   return body.prices
 }
 
-async function pricesOf(person: Person, months: string[], signal?: AbortSignal) {
+async function pricesOf(person: Person, months: string[], signal?: AbortSignal, isDemo?: boolean) {
   const requests = person.airports.flatMap((airport) =>
-    months.map((month) => fetchPrices(airport.code, month, signal)),
+    months.map((month) => fetchPrices(airport.code, month, signal, isDemo)),
   )
   return (await Promise.all(requests)).flat()
 }
 
 /** Every airport the people fly from is "anywhere" searched once per month. */
-export async function loadCities(trip: Trip, signal?: AbortSignal): Promise<CityResult[]> {
+export async function loadCities(
+  trip: Trip,
+  signal?: AbortSignal,
+  isDemo = false,
+): Promise<CityResult[]> {
   const months = searchMonths(trip.dates)
   const [first, second] = await Promise.all([
-    pricesOf(trip.from, months, signal),
-    pricesOf(trip.to, months, signal),
+    pricesOf(trip.from, months, signal, isDemo),
+    pricesOf(trip.to, months, signal, isDemo),
   ])
   const own = [trip.from, trip.to].flatMap((person) => [
     person.city.code,
