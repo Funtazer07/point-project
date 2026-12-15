@@ -1,4 +1,5 @@
 import citiesData from '../../data/cities.json'
+import type { Dates } from './dates.ts'
 
 export type City = { name: string; code: string; country: string }
 
@@ -7,7 +8,7 @@ export type Airport = { name: string; code: string; cityCode: string; lat: numbe
 /** A person's start: the home city and the airports they are willing to fly from. */
 export type Person = { city: City; airports: Airport[] }
 
-export type Trip = { from: Person; to: Person }
+export type Trip = { from: Person; to: Person; dates: Dates }
 
 export type Resolution<T> =
   { status: 'found'; item: T } | { status: 'unknown' } | { status: 'ambiguous' }

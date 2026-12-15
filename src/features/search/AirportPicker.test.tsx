@@ -104,5 +104,5 @@ test('a railway station is never offered as an airport', async () => {
     'Eindhoven Railway',
   )
 
-  expect(screen.queryByRole('option')).not.toBeInTheDocument()
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
 })

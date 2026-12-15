@@ -30,9 +30,10 @@ test('after two cities are chosen the page shows where each person flies from', 
   expect(screen.getByText(summary)).toBeInTheDocument()
   expect(screen.getByText('Eindhoven: EIN')).toBeInTheDocument()
   expect(screen.getByText('Riga: RIX')).toBeInTheDocument()
+  expect(screen.getByText(/^When: Any time in .*, 2 nights\.$/)).toBeInTheDocument()
 })
 
-test('the focus follows the keyboard user after Continue and after Change cities', async () => {
+test('the focus follows the keyboard user after Continue and after Change the search', async () => {
   const user = userEvent.setup()
   render(<App />)
 
