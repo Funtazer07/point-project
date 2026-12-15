@@ -22,23 +22,31 @@ npm run dev
 
 ## Scripts
 
-| Command                 | What it does                      |
-| ----------------------- | --------------------------------- |
-| `npm run dev`           | Start the dev server              |
-| `npm run build`         | Type check and build to `dist/`   |
-| `npm test`              | Run the tests once                |
-| `npm run test:watch`    | Run the tests on every change     |
-| `npm run lint`          | Lint with oxlint                  |
-| `npm run format`        | Format all files with Prettier    |
-| `npm run format:check`  | Check formatting (used in CI)     |
-| `npm run update:cities` | Rebuild the city list (see below) |
+| Command                 | What it does                                   |
+| ----------------------- | ---------------------------------------------- |
+| `npm run dev`           | Start the dev server                           |
+| `npm run build`         | Type check and build to `dist/`                |
+| `npm test`              | Run the tests once                             |
+| `npm run test:watch`    | Run the tests on every change                  |
+| `npm run lint`          | Lint with oxlint                               |
+| `npm run format`        | Format all files with Prettier                 |
+| `npm run format:check`  | Check formatting (used in CI)                  |
+| `npm run update:places` | Rebuild the city and airport lists (see below) |
 
-## City list
+## City and airport lists
 
-The city fields use `src/data/cities.json`, a trimmed copy of the public Travelpayouts cities
-and countries data. It keeps only cities with an airport you can book, and only the name,
-city code and country. The browser reads this file, so it never calls Travelpayouts for
-cities. Run `npm run update:cities` to refresh it, for example when an airport opens.
+The home-city fields and the airport choices use two files in `src/data/`. They are trimmed
+copies of the public Travelpayouts reference data, so the browser never calls Travelpayouts
+for places.
+
+- `cities.json`: cities with an airport you can book. Name, city code and country.
+- `airports.json`: real airports only, no railway or bus stations. Name, code, city code and
+  location (2 decimals).
+
+When someone picks a city, its own airports are ticked. Airports within 150 km are suggested
+and start unticked. Anyone can add any other airport. Assumption: there is no limit on how many airports a
+person ticks; each one is a price request later. Run `npm run update:places` to refresh both
+files, for example when an airport opens.
 
 ## How I work
 

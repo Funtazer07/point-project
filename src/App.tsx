@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import SearchScreen from './features/search/SearchScreen.tsx'
-import type { Trip } from './features/search/search.ts'
+import type { Person, Trip } from './features/search/search.ts'
+
+function AirportList({ person }: { person: Person }) {
+  const codes = person.airports.map((airport) => airport.code).join(', ')
+  return (
+    <li>
+      {person.city.name}: {codes}
+    </li>
+  )
+}
 
 function App() {
   const [trip, setTrip] = useState<Trip | null>(null)
@@ -23,8 +32,12 @@ function App() {
       {trip ? (
         <>
           <p ref={summary} tabIndex={-1}>
-            Starting from {trip.from.name} ({trip.from.code}) and {trip.to.name} ({trip.to.code}).
+            Starting from {trip.from.city.name} and {trip.to.city.name}. Flying from these airports:
           </p>
+          <ul>
+            <AirportList person={trip.from} />
+            <AirportList person={trip.to} />
+          </ul>
           <p className="note">The dates and the cities to meet come next.</p>
           <button type="button" onClick={() => setTrip(null)}>
             Change cities
