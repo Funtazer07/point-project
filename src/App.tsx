@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import SearchScreen from './features/search/SearchScreen.tsx'
+import { describeDates } from './features/search/dates.ts'
 import type { Person, Trip } from './features/search/search.ts'
 
 function AirportList({ person }: { person: Person }) {
@@ -38,9 +39,10 @@ function App() {
             <AirportList person={trip.from} />
             <AirportList person={trip.to} />
           </ul>
-          <p className="note">The dates and the cities to meet come next.</p>
+          <p>When: {describeDates(trip.dates)}.</p>
+          <p className="note">The cities to meet come next.</p>
           <button type="button" onClick={() => setTrip(null)}>
-            Change cities
+            Change the search
           </button>
         </>
       ) : (
