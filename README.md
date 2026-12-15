@@ -22,15 +22,23 @@ npm run dev
 
 ## Scripts
 
-| Command                | What it does                    |
-| ---------------------- | ------------------------------- |
-| `npm run dev`          | Start the dev server            |
-| `npm run build`        | Type check and build to `dist/` |
-| `npm test`             | Run the tests once              |
-| `npm run test:watch`   | Run the tests on every change   |
-| `npm run lint`         | Lint with oxlint                |
-| `npm run format`       | Format all files with Prettier  |
-| `npm run format:check` | Check formatting (used in CI)   |
+| Command                 | What it does                      |
+| ----------------------- | --------------------------------- |
+| `npm run dev`           | Start the dev server              |
+| `npm run build`         | Type check and build to `dist/`   |
+| `npm test`              | Run the tests once                |
+| `npm run test:watch`    | Run the tests on every change     |
+| `npm run lint`          | Lint with oxlint                  |
+| `npm run format`        | Format all files with Prettier    |
+| `npm run format:check`  | Check formatting (used in CI)     |
+| `npm run update:cities` | Rebuild the city list (see below) |
+
+## City list
+
+The city fields use `src/data/cities.json`, a trimmed copy of the public Travelpayouts cities
+and countries data. It keeps only cities with an airport you can book, and only the name,
+city code and country. The browser reads this file, so it never calls Travelpayouts for
+cities. Run `npm run update:cities` to refresh it, for example when an airport opens.
 
 ## How I work
 
