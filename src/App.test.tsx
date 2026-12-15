@@ -1,15 +1,15 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import App from './App'
+import { expect, test } from 'vitest'
+import App from './App.tsx'
 
-describe('App', () => {
-  it('shows the Point heading', () => {
-    render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Point' })).toBeInTheDocument()
-  })
+test('the page shows the Point heading', () => {
+  render(<App />)
 
-  it('has a main landmark', () => {
-    render(<App />)
-    expect(screen.getByRole('main')).toBeInTheDocument()
-  })
+  expect(screen.getByRole('heading', { level: 1, name: 'Point' })).toBeInTheDocument()
+})
+
+test('the page has a main area for screen readers', () => {
+  render(<App />)
+
+  expect(screen.getByRole('main')).toBeInTheDocument()
 })

@@ -36,8 +36,30 @@ npm run dev
 
 - Every change goes through a pull request. `master` is protected and only merges with green CI.
 - Branch names and commit messages start with the Jira key, for example `POINT-9-setup` and `POINT-9 Add CI workflow`.
-- CI runs lint, format check, tests and build on every pull request.
+- Run `npm run check` before you push. CI runs lint, format check, type check, tests and build on
+  every pull request, and a pull request only merges when they pass.
+- Tests sit next to the file they test and are named as a sentence about behaviour.
+- Imports include the file extension: `from './prices.ts'`.
+- No new packages without a reason written in the pull request.
 - Netlify deploys `master` and makes a preview link for every pull request.
+
+## Price API
+
+The app gets flight prices from one Netlify function: `GET /api/prices`.
+
+| Parameter     | Example      | Notes                                   |
+| ------------- | ------------ | --------------------------------------- |
+| `origin`      | `EIN`        | Required. 3-letter airport or city code |
+| `destination` | `PRG`        | Optional. Leave out for "anywhere"      |
+| `departure`   | `2027-01`    | Required. `YYYY-MM` or `YYYY-MM-DD`     |
+| `return`      | `2027-01-15` | Optional. Not with `oneWay=true`        |
+| `oneWay`      | `true`       | Optional. Default `false`               |
+
+It calls the Travelpayouts `prices_for_dates` endpoint and answers with
+`{ currency, prices: [...] }`. Each price has `foundOn`, the day another user found it,
+so the app can show how old the price is. The same search is cached for 24 hours on
+Netlify's CDN. The function file `netlify/functions/prices.ts` stays small; the logic and its tests are in
+`netlify/lib/`, so Netlify does not treat a test file as a function.
 
 ## Secrets
 
