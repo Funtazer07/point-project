@@ -6,11 +6,16 @@ import TripScreen from './TripScreen.tsx'
 import { useResults } from './useResults.ts'
 import './results.css'
 
-type ResultsScreenProps = { trip: Trip; today?: Date }
+type ResultsScreenProps = {
+  trip: Trip
+  today?: Date
+  isDemo?: boolean
+  onUseDemo?: () => void
+}
 
-export default function ResultsScreen({ trip, today }: ResultsScreenProps) {
+export default function ResultsScreen({ trip, today, isDemo, onUseDemo }: ResultsScreenProps) {
   const [now] = useState(() => today ?? new Date())
-  const { cities, isLoading, error } = useResults(trip)
+  const { cities, isLoading, error } = useResults(trip, isDemo)
   const [openCode, setOpenCode] = useState<string | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const names: [string, string] = [trip.from.city.name, trip.to.city.name]
@@ -36,9 +41,22 @@ export default function ResultsScreen({ trip, today }: ResultsScreenProps) {
         Cities where you can meet
       </h2>
       {isLoading && <p role="status">Looking for prices…</p>}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <>
+          <p role="alert">{error}</p>
+          {onUseDemo && (
+            <button type="button" onClick={onUseDemo}>
+              Use the saved demo prices
+            </button>
+          )}
+        </>
+      )}
       {!isLoading && !error && cities.length === 0 && (
-        <p role="status">We found no recent prices for these dates. Try another month.</p>
+        <p role="status">
+          {isDemo
+            ? 'The demo has no saved prices for these airports and months. Try Eindhoven in January 2027.'
+            : 'We found no recent prices for these dates. Try another month.'}
+        </p>
       )}
       {cities.length > 0 && (
         <>

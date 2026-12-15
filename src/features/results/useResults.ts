@@ -6,12 +6,12 @@ import type { CityResult } from './results.ts'
 type ResultsState = { cities: CityResult[]; isLoading: boolean; error: string | null }
 
 /** Starts loading when the component mounts; give the component a key per trip. */
-export function useResults(trip: Trip): ResultsState {
+export function useResults(trip: Trip, isDemo = false): ResultsState {
   const [state, setState] = useState<ResultsState>({ cities: [], isLoading: true, error: null })
 
   useEffect(() => {
     const controller = new AbortController()
-    loadCities(trip, controller.signal)
+    loadCities(trip, controller.signal, isDemo)
       .then((cities) => setState({ cities, isLoading: false, error: null }))
       .catch(() => {
         if (controller.signal.aborted) return
@@ -22,7 +22,7 @@ export function useResults(trip: Trip): ResultsState {
         })
       })
     return () => controller.abort()
-  }, [trip])
+  }, [trip, isDemo])
 
   return state
 }

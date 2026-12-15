@@ -149,3 +149,37 @@ test('opening a city shows its trips and Back to the cities returns to the list'
   ).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Prague, Czech Republic' })).toBeInTheDocument()
 })
+
+test('when the prices fail the screen offers the saved demo prices', async () => {
+  const user = userEvent.setup()
+  const onUseDemo = vi.fn()
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('', { status: 500 })),
+  )
+  render(<ResultsScreen trip={trip} today={today} onUseDemo={onUseDemo} />)
+
+  await user.click(await screen.findByRole('button', { name: 'Use the saved demo prices' }))
+  expect(onUseDemo).toHaveBeenCalledTimes(1)
+})
+
+test('in demo mode the saved prices are shown without calling the price function', async () => {
+  const fetchMock = vi.fn()
+  vi.stubGlobal('fetch', fetchMock)
+  const fromEindhoven: Trip = {
+    ...trip,
+    to: { ...trip.to, airports: [airport('EIN')] },
+  }
+  render(<ResultsScreen trip={fromEindhoven} today={today} isDemo />)
+
+  expect(await screen.findAllByRole('heading', { level: 3 })).not.toHaveLength(0)
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test('in demo mode a month that was not saved says the demo has no prices for it', async () => {
+  // A month far ahead, so recording more prices into the saved file cannot change this test.
+  const unsaved: Trip = { ...trip, dates: { when: { kind: 'month', month: '2031-01' }, nights: 3 } }
+  render(<ResultsScreen trip={unsaved} today={today} isDemo />)
+
+  expect(await screen.findByText(/demo has no saved prices/)).toBeInTheDocument()
+})

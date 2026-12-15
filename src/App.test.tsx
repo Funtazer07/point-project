@@ -111,3 +111,23 @@ test('the page has a main area for screen readers', () => {
 
   expect(screen.getByRole('main')).toBeInTheDocument()
 })
+
+test('a link with ?demo shows the demo banner and the way back to live prices', async () => {
+  window.history.pushState({}, '', '/?demo')
+  const user = userEvent.setup()
+  render(<App />)
+
+  expect(await screen.findByText(/Demo mode\./)).toBeInTheDocument()
+  expect(
+    await screen.findByText(/saved prices from \d{1,2} \w{3} \d{4}, not live prices/),
+  ).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Use live prices' }))
+  expect(screen.queryByText(/Demo mode\./)).not.toBeInTheDocument()
+  window.history.pushState({}, '', '/')
+})
+
+test('without ?demo there is no demo banner', () => {
+  render(<App />)
+
+  expect(screen.queryByText(/Demo mode\./)).not.toBeInTheDocument()
+})
