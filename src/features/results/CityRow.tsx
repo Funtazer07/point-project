@@ -1,4 +1,4 @@
-import { airportLabel, allAirports } from '../search/airports.ts'
+import { airportLabelByCode } from '../search/airports.ts'
 import { nightsLabel } from '../search/dates.ts'
 import {
   describeAge,
@@ -10,11 +10,11 @@ import {
   type FlightPrice,
 } from './results.ts'
 
-type CityRowProps = { city: CityResult; names: [string, string]; today: Date }
-
-function airportName(code: string): string {
-  const airport = allAirports.find((item) => item.code === code)
-  return airport ? airportLabel(airport) : code
+type CityRowProps = {
+  city: CityResult
+  names: [string, string]
+  today: Date
+  onOpen: () => void
 }
 
 function Leg({ leg, name, today }: { leg: FlightPrice | null; name: string; today: Date }) {
@@ -30,12 +30,13 @@ function Leg({ leg, name, today }: { leg: FlightPrice | null; name: string; toda
   return (
     <li>
       {name}: about €{leg.price} for the round trip, {describeAge(leg.foundOn, today)}. {trip}
-      {airportName(leg.originAirport)} to {airportName(leg.destinationAirport)} and back{time}
+      {airportLabelByCode(leg.originAirport)} to {airportLabelByCode(leg.destinationAirport)} and
+      back{time}
     </li>
   )
 }
 
-export default function CityRow({ city, names, today }: CityRowProps) {
+export default function CityRow({ city, names, today, onOpen }: CityRowProps) {
   const title = city.country ? `${city.name}, ${city.country}` : city.name
   return (
     <li className="results-city">
@@ -58,6 +59,9 @@ export default function CityRow({ city, names, today }: CityRowProps) {
             : `One of you travels ${formatMinutes(city.gapMinutes)} longer.`}
         </p>
       )}
+      <button type="button" onClick={onOpen}>
+        See the trips and booking links for {city.name}
+      </button>
     </li>
   )
 }

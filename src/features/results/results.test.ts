@@ -4,11 +4,14 @@ import {
   buildResults,
   describeAge,
   describeDay,
+  describeTime,
   describeTransfers,
+  isBookingLink,
   formatMinutes,
   isInDates,
   MAX_CITIES,
   rankCities,
+  tripCost,
   pricesPerCity,
   sharedNights,
   stayNights,
@@ -107,48 +110,85 @@ test('a city with a price for only one person stays in the list', () => {
     second: null,
     total: null,
     gapMinutes: null,
+    score: null,
   })
 })
 
-test('a missing flight time leaves the gap empty but keeps the total', () => {
+test('a missing flight time leaves the gap and the score empty but keeps the total', () => {
   const [city] = buildResults([price()], [price({ durationMinutes: null })], january, none)
 
   expect(city.total).toBe(200)
   expect(city.gapMinutes).toBeNull()
+  expect(city.score).toBeNull()
 })
 
-test('the fairer trip comes first even when it costs more', () => {
+test('a trip with a long journey ranks below a shorter one even when the travel times match', () => {
   const cities = buildResults(
     [
-      price({ destination: 'PRG', price: 50, durationMinutes: 60 }),
-      price({ destination: 'WAW', price: 90, durationMinutes: 100 }),
+      price({ destination: 'PAR', price: 103, durationMinutes: 1195 }),
+      price({ destination: 'BCN', price: 109, durationMinutes: 289 }),
     ],
     [
-      price({ destination: 'PRG', price: 50, durationMinutes: 240 }),
-      price({ destination: 'WAW', price: 90, durationMinutes: 100 }),
+      price({ destination: 'PAR', price: 174, durationMinutes: 1210 }),
+      price({ destination: 'BCN', price: 83, durationMinutes: 430 }),
+    ],
+    january,
+    none,
+  )
+
+  expect(cities.map((city) => city.code)).toEqual(['BCN', 'PAR'])
+})
+
+test('a person cost is the fare plus ten euros for every hour of travel', () => {
+  expect(tripCost(price({ price: 100, durationMinutes: 120 }))).toBe(120)
+  expect(tripCost(price({ durationMinutes: null }))).toBeNull()
+})
+
+test('the score adds both costs and half of the difference between them', () => {
+  const [city] = buildResults(
+    [price({ price: 100, durationMinutes: 60 })],
+    [price({ price: 200, durationMinutes: 120 })],
+    january,
+    none,
+  )
+
+  // costs 110 and 220: 330 + 0.5 * 110
+  expect(city.score).toBe(385)
+})
+
+test('a big difference between the two people lowers the rank of a city', () => {
+  const cities = buildResults(
+    [
+      price({ destination: 'PRG', price: 100, durationMinutes: 60 }),
+      price({ destination: 'WAW', price: 100, durationMinutes: 60 }),
+    ],
+    [
+      price({ destination: 'PRG', price: 100, durationMinutes: 60 }),
+      price({ destination: 'WAW', price: 100, durationMinutes: 600 }),
+    ],
+    january,
+    none,
+  )
+
+  expect(cities.map((city) => city.code)).toEqual(['PRG', 'WAW'])
+})
+
+test('a missing flight time leaves the score empty and the city is ordered by total price', () => {
+  const cities = buildResults(
+    [
+      price({ destination: 'PRG', price: 300, durationMinutes: null }),
+      price({ destination: 'WAW', price: 100, durationMinutes: null }),
+    ],
+    [
+      price({ destination: 'PRG', price: 300, durationMinutes: null }),
+      price({ destination: 'WAW', price: 100, durationMinutes: null }),
     ],
     january,
     none,
   )
 
   expect(cities.map((city) => city.code)).toEqual(['WAW', 'PRG'])
-})
-
-test('trips less than 30 minutes apart in fairness are ordered by total price', () => {
-  const cities = buildResults(
-    [
-      price({ destination: 'PRG', price: 100, durationMinutes: 100 }),
-      price({ destination: 'WAW', price: 50, durationMinutes: 100 }),
-    ],
-    [
-      price({ destination: 'PRG', price: 100, durationMinutes: 100 }),
-      price({ destination: 'WAW', price: 50, durationMinutes: 125 }),
-    ],
-    january,
-    none,
-  )
-
-  expect(cities.map((city) => city.code)).toEqual(['WAW', 'PRG'])
+  expect(cities[0].score).toBeNull()
 })
 
 test('cities with both prices come before cities with one price', () => {
@@ -254,4 +294,17 @@ test('the transfers are described for both directions', () => {
     '2 transfers there, 1 transfer back',
   )
   expect(describeTransfers(price({ transfers: 1, returnTransfers: null }))).toBe('1 transfer there')
+})
+
+test('the time of a flight is the time on the clock where it leaves', () => {
+  expect(describeTime('2027-01-08T19:55:00+01:00')).toBe('19:55')
+  expect(describeTime('2027-01-14T06:15:00Z')).toBe('06:15')
+})
+
+test('only a secure Aviasales address counts as a booking link', () => {
+  expect(isBookingLink('https://www.aviasales.com/search/EIN0801PRG11011?t=x')).toBe(true)
+  expect(isBookingLink('http://www.aviasales.com/search/x')).toBe(false)
+  expect(isBookingLink('https://aviasales.com.evil.example/search/x')).toBe(false)
+  expect(isBookingLink('javascript:alert(1)')).toBe(false)
+  expect(isBookingLink('/search/x')).toBe(false)
 })

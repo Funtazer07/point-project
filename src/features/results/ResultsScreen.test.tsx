@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { Trip } from '../search/search.ts'
 import ResultsScreen from './ResultsScreen.tsx'
@@ -19,7 +20,7 @@ const base: FlightPrice = {
   durationMinutes: 120,
   returnTransfers: 0,
   foundOn: '2026-12-12',
-  link: '/search/x',
+  link: 'https://www.aviasales.com/search/x',
 }
 
 const airport = (code: string) => ({ name: code, code, cityCode: code, lat: 0, lon: 0 })
@@ -129,4 +130,22 @@ test('a city where the two trips do not overlap says you would not meet', async 
 
   expect(await screen.findByText(/do not overlap, so you would not meet/)).toBeInTheDocument()
   expect(screen.queryByText(/together\./)).not.toBeInTheDocument()
+})
+
+test('opening a city shows its trips and Back to the cities returns to the list', async () => {
+  const user = userEvent.setup()
+  stubPrices({ EIN: [base], RIX: [{ ...base, originAirport: 'RIX' }] })
+  render(<ResultsScreen trip={trip} today={today} />)
+
+  await user.click(await screen.findByRole('button', { name: /booking links for Prague/ }))
+  expect(screen.getByRole('heading', { name: /Your trips to Prague/ })).toBeInTheDocument()
+  expect(
+    screen.queryByRole('heading', { name: 'Cities where you can meet' }),
+  ).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Back to the cities' }))
+  expect(
+    await screen.findByRole('heading', { name: 'Cities where you can meet' }),
+  ).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Prague, Czech Republic' })).toBeInTheDocument()
 })
