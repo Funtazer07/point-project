@@ -1,4 +1,5 @@
 import { useId, useState, type KeyboardEvent, type Ref } from 'react'
+import { flushSync } from 'react-dom'
 import type { Resolution } from './search.ts'
 import SuggestionList from './SuggestionList.tsx'
 
@@ -84,6 +85,9 @@ export default function ComboField<T>(props: ComboFieldProps<T>) {
       } else {
         commitText()
       }
+    } else if (event.key === 'Tab') {
+      // Render what the choice adds before the focus moves, so Tab does not skip past it.
+      flushSync(commitText)
     } else if (event.key === 'Escape' && isListShown) {
       event.preventDefault()
       setIsOpen(false)

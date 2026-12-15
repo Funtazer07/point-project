@@ -100,3 +100,13 @@ test('empty fields give an error for each field and nothing is searched', async 
   expect(screen.getAllByRole('alert')).toHaveLength(2)
   expect(onSearch).not.toHaveBeenCalled()
 })
+
+test('Tab after typing a full city name reaches the airports of that city', async () => {
+  const user = userEvent.setup()
+  render(<SearchScreen onSearch={() => {}} />)
+
+  await user.type(screen.getByRole('combobox', { name: 'Your home city' }), 'Eindhoven')
+  await user.tab()
+
+  expect(screen.getByText(/Airports for Eindhoven/).closest('summary')).toHaveFocus()
+})

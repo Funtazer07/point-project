@@ -5,3 +5,4 @@ package-lock.json
 src/data/cities.json
 src/data/airports.json
 src/data/demo-prices.json
+docs/lighthouse-report.html
