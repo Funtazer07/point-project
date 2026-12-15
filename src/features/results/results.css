@@ -1,0 +1,26 @@
+.results-list {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results-city {
+  padding: 0.75rem 1rem;
+  border: 0.125rem solid #595959;
+  border-radius: 0.25rem;
+}
+
+.results-city h3 {
+  margin: 0 0 0.5rem;
+}
+
+.results-city p {
+  margin: 0.25rem 0 0;
+}
+
+.results-legs {
+  margin: 0;
+  padding-left: 1.25rem;
+}

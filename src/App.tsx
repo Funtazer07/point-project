@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import ResultsScreen from './features/results/ResultsScreen.tsx'
 import SearchScreen from './features/search/SearchScreen.tsx'
 import { describeDates } from './features/search/dates.ts'
 import type { Person, Trip } from './features/search/search.ts'
@@ -14,7 +15,7 @@ function AirportList({ person }: { person: Person }) {
 
 function App() {
   const [trip, setTrip] = useState<Trip | null>(null)
-  const [hasSearched, setHasSearched] = useState(false)
+  const [lastTrip, setLastTrip] = useState<Trip | undefined>(undefined)
   const summary = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
@@ -23,7 +24,7 @@ function App() {
 
   function search(next: Trip) {
     setTrip(next)
-    setHasSearched(true)
+    setLastTrip(next)
   }
 
   return (
@@ -40,13 +41,17 @@ function App() {
             <AirportList person={trip.to} />
           </ul>
           <p>When: {describeDates(trip.dates)}.</p>
-          <p className="note">The cities to meet come next.</p>
           <button type="button" onClick={() => setTrip(null)}>
             Change the search
           </button>
+          <ResultsScreen trip={trip} />
         </>
       ) : (
-        <SearchScreen onSearch={search} hasFocusOnStart={hasSearched} />
+        <SearchScreen
+          onSearch={search}
+          hasFocusOnStart={lastTrip !== undefined}
+          initial={lastTrip}
+        />
       )}
     </main>
   )

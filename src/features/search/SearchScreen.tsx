@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import DatesField, { type DatesFieldHandle } from './DatesField.tsx'
-import { initialInput, toDates } from './dates.ts'
+import { initialInput, toDates, toInput } from './dates.ts'
 import HomeCity, { type HomeCityHandle } from './HomeCity.tsx'
 import type { Person, Trip } from './search.ts'
 import './search.css'
@@ -9,13 +9,22 @@ type SearchScreenProps = {
   onSearch: (trip: Trip) => void
   hasFocusOnStart?: boolean
   today?: Date
+  /** The last search, so the form starts with its cities, airports and dates. */
+  initial?: Trip
 }
 
-export default function SearchScreen({ onSearch, hasFocusOnStart, today }: SearchScreenProps) {
+export default function SearchScreen({
+  onSearch,
+  hasFocusOnStart,
+  today,
+  initial,
+}: SearchScreenProps) {
   const [now] = useState(() => today ?? new Date())
-  const [from, setFrom] = useState<Person | null>(null)
-  const [to, setTo] = useState<Person | null>(null)
-  const [input, setInput] = useState(() => initialInput(now))
+  const [from, setFrom] = useState<Person | null>(initial?.from ?? null)
+  const [to, setTo] = useState<Person | null>(initial?.to ?? null)
+  const [input, setInput] = useState(() =>
+    initial ? toInput(initial.dates, now) : initialInput(now),
+  )
   const [isSubmitted, setIsSubmitted] = useState(false)
   const fromHandle = useRef<HomeCityHandle>(null)
   const toHandle = useRef<HomeCityHandle>(null)
@@ -42,12 +51,14 @@ export default function SearchScreen({ onSearch, hasFocusOnStart, today }: Searc
         onChange={setFrom}
         handle={fromHandle}
         hasFocusOnStart={hasFocusOnStart}
+        initial={initial?.from}
       />
       <HomeCity
         label="The other person’s home city"
         isSubmitted={isSubmitted}
         onChange={setTo}
         handle={toHandle}
+        initial={initial?.to}
       />
       <DatesField
         input={input}

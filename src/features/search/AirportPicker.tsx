@@ -14,17 +14,29 @@ type AirportPickerProps = {
   city: City
   onChange: (airports: Airport[]) => void
   summaryRef?: Ref<HTMLElement>
+  /** The airports ticked earlier, when the person comes back to change them. */
+  initialAirports?: Airport[]
 }
 
 type Row = { airport: Airport; note: string }
 
 /** Starts with the city's own airports ticked. Suggestions and added airports start unticked or are ticked on adding. */
-export default function AirportPicker({ city, onChange, summaryRef }: AirportPickerProps) {
+export default function AirportPicker({
+  city,
+  onChange,
+  summaryRef,
+  initialAirports,
+}: AirportPickerProps) {
   const [home] = useState(() => airportsOfCity(city, allAirports))
   const [suggested] = useState(() => nearbyAirports(home, allAirports))
-  const [added, setAdded] = useState<Airport[]>([])
-  const [ticked, setTicked] = useState<string[]>(() => home.map((airport) => airport.code))
-  const [isOpen, setIsOpen] = useState(home.length === 0)
+  const [added, setAdded] = useState<Airport[]>(() => {
+    const listed = new Set([...home, ...suggested.map((item) => item.airport)].map((a) => a.code))
+    return (initialAirports ?? []).filter((airport) => !listed.has(airport.code))
+  })
+  const [ticked, setTicked] = useState<string[]>(() =>
+    (initialAirports ?? home).map((airport) => airport.code),
+  )
+  const [isOpen, setIsOpen] = useState(home.length === 0 || initialAirports !== undefined)
 
   const rows: Row[] = [
     ...home.map((airport) => ({ airport, note: '' })),

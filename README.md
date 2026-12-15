@@ -77,6 +77,30 @@ so the app can show how old the price is. The same search is cached for 24 hours
 Netlify's CDN. The function file `netlify/functions/prices.ts` stays small; the logic and its tests are in
 `netlify/lib/`, so Netlify does not treat a test file as a function.
 
+## Results
+
+After the search form, the results screen asks `/api/prices` for "anywhere" prices from every
+ticked airport, once per month (at most three months of a date range). It keeps the cheapest
+price per destination city and lists up to 15 cities.
+
+- Fairness is the difference in flight time between the two people. Trips less than 30 minutes
+  apart count as equally fair, then the lower total price wins.
+- The two people must be in the city on the same nights: for each city the app picks the
+  fairest, then cheapest, pair of trips that share at least the chosen number of nights, and the
+  card says how many nights you are together. A city where no pair overlaps stays in the list,
+  below the cities where you meet, and says the trips do not overlap.
+- A city with a price for only one person stays in the list, below the cities with two prices,
+  and says "no recent price" for the other person.
+- Each price shows its age ("checked 3 days ago") and the airports. The page says that prices
+  are not live and that the booking site shows the real price.
+- Travel time is the `duration` Travelpayouts returns: both directions together, with waits at
+  transfers, from airport to airport. It is not door to door.
+- Assumption: a round trip one night longer or shorter than the chosen length still counts,
+  because cached round trips are rare.
+- Assumption: a round trip that starts in a month also ends in that month.
+- `npm run dev` has no `/api/prices`, so the results screen shows an error there. Run the app
+  with the Netlify CLI (`npx netlify dev`) and a token in `.env` to see real prices.
+
 ## Secrets
 
 The Travelpayouts token is never in the code or the repo. Locally it goes in `.env` (copy `.env.example`). On Netlify it is an environment variable called `TRAVELPAYOUTS_TOKEN`. Only the serverless function in `netlify/functions` reads it, so the browser never sees it.
